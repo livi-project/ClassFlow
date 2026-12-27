@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset=utf-8><title>ClassFlow</title><style>body{font-family:Arial;max-width:800px;margin:40px auto;padding:20px}input,select,button{padding:10px;margin:5px}li{margin:8px 0}</style></head><body>
+<h1>ClassFlow</h1><p>Backend + Electron test page</p>
+<div id=auth><input id=regName placeholder=Name><input id=regEmail placeholder=Email><input id=regPassword type=password placeholder=Password><button onclick=register()>Register</button><button onclick=login()>Login</button></div>
+<div><input id=taskTitle placeholder="Task title"><select id=category><option>Assignments</option><option>Exams</option><option>Projects</option></select><select id=priority><option>High</option><option selected>Medium</option><option>Low</option></select><input id=deadline type=date><button onclick=addTask()>Add Task</button><button onclick=loadTasks()>Load Tasks</button><button onclick=exportTasks()>Export CSV (Electron)</button></div>
+<p id=msgBox></p><ul id=taskList></ul>
+<script>
+let token=localStorage.getItem('token')||'',currentTasks=[];
+const api=async(path,opt={})=>{const r=await fetch('/api'+path,{...opt,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token}});const j=await r.json();msgBox.textContent=j.message;if(!j.success)throw j;return j.data};
+async function log(m){if(window.classflow)await window.classflow.logActivity(m)}
+async function register(){await api('/auth/register',{method:'POST',body:JSON.stringify({name:regName.value,email:regEmail.value,password:regPassword.value})});await login()}
+async function login(){const d=await api('/auth/login',{method:'POST',body:JSON.stringify({email:regEmail.value,password:regPassword.value})});token=d.token;localStorage.setItem('token',token);await log('User logged in: '+d.user.email);loadTasks()}
+async function addTask(){await api('/tasks',{method:'POST',body:JSON.stringify({title:taskTitle.value,category:category.value,priority:priority.value,deadline:deadline.value||null})});await log('Task created: '+taskTitle.value);if(window.classflow)window.classflow.showNotification('ClassFlow','Task created: '+taskTitle.value);loadTasks()}
+async function loadTasks(){currentTasks=await api('/tasks');taskList.innerHTML=currentTasks.map(t=>`<li>${t.title} - ${t.category} - ${t.priority} - ${t.status} ${t.deadline||''} <button onclick="del(${t.id})">Delete</button></li>`).join('')}
+async function del(id){await api('/tasks/'+id,{method:'DELETE'});await log('Task deleted: '+id);loadTasks()}
+async function exportTasks(){if(!window.classflow){alert('CSV export only works in Electron');return}const r=await window.classflow.exportTasks(currentTasks);alert('Exported to '+r.file)}
+</script></body></html>
