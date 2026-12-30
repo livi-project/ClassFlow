@@ -650,3 +650,189 @@ button:active {
     padding: 12px 16px;
     font-size: 14px;
 }
+/* ============================= */
+/* LOGIN & REGISTER PAGE */
+/* ============================= */
+
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 15px;
+    background: #f4f6fb;
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 430px;
+    background: white;
+    padding: 40px;
+    border-radius: 22px;
+    box-shadow: 0 8px 25px rgba(64, 86, 161, 0.10);
+    text-align: center;
+}
+
+.auth-container h1 {
+    font-family: 'Coiny', cursive;
+    font-size: 48px;
+    font-weight: 400;
+    color: #4056a1;
+    margin-bottom: 8px;
+}
+
+.auth-container p {
+    color: #7b8498;
+    margin-bottom: 25px;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.auth-form input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #dce2f0;
+    border-radius: 10px;
+    outline: none;
+    font-family: inherit;
+    font-size: 15px;
+}
+
+.auth-form input:focus {
+    border-color: #4056a1;
+    box-shadow: 0 0 0 2px rgba(64, 86, 161, 0.10);
+}
+
+.auth-form button {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+    margin-top: 5px;
+}
+
+.auth-switch {
+    margin-top: 22px;
+    font-size: 14px;
+}
+
+.auth-switch a {
+    color: #4056a1;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.auth-switch a:hover {
+    text-decoration: underline;
+}
+
+.auth-error {
+    color: #cf1e36;
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+@media (max-width: 600px) {
+    .auth-container {
+        padding: 28px 22px;
+    }
+
+    .auth-container h1 {
+        font-size: 40px;
+    }
+}
+/* ============================= */
+/* CLASSFLOW ACCOUNT SECTION */
+/* ============================= */
+
+.account-section {
+    background: #f4f6fb;
+    border: 2px solid #e8ecf7;
+    padding: 25px;
+    border-radius: 18px;
+    margin-bottom: 30px;
+}
+
+.account-section h3 {
+    color: #4056a1;
+    font-size: 24px;
+    margin-top: 0;
+    margin-bottom: 8px;
+}
+
+.account-section p {
+    margin-bottom: 18px;
+}
+
+#authForm {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 450px;
+}
+
+#authForm input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #dce2f0;
+    border-radius: 10px;
+    outline: none;
+    font-family: 'Coiny', cursive;
+    font-size: 14px;
+}
+
+#authForm input:focus {
+    border-color: #4056a1;
+    box-shadow: 0 0 0 2px rgba(64, 86, 161, 0.10);
+}
+
+.auth-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 5px;
+}
+
+.auth-buttons button {
+    flex: 1;
+    padding: 13px;
+    font-size: 15px;
+}
+
+#registerBtn {
+    background: #e8ecf7;
+    color: #4056a1;
+}
+
+#registerBtn:hover {
+    background: #dce3f7;
+}
+
+#userInfo {
+    margin-top: 15px;
+}
+
+#logoutBtn {
+    background: #cf1e36;
+    margin-top: 10px;
+}
+
+#logoutBtn:hover {
+    background: #a91529;
+}
+
+@media (max-width: 600px) {
+    .account-section {
+        padding: 20px;
+    }
+
+    .auth-buttons {
+        flex-direction: column;
+    }
+}
+/* Fix Login and Dashboard visibility */
+[hidden] {
+    display: none !important;
+}

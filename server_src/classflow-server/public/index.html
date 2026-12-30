@@ -6,181 +6,280 @@
 
     <title>ClassFlow - Student Task Manager</title>
 
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Coiny&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Coiny&family=Annie+Use+Your+Telescope&display=swap" rel="stylesheet">
 
-    <!-- CSS -->
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <header>
-        <h1>ClassFlow</h1>
-        <p>Stay focused, Stay on track.</p>
-    </header>
+    <!-- LOGIN / REGISTER PAGE -->
+    <section id="authPage" class="auth-page">
 
-    <main>
-        <section class="dashboard" style="margin-bottom:16px"><h2>Account</h2><p id="authMsg">Register or login. Tasks sync with Electron and Android through the server.</p><div class="task-form"><input id="regName" placeholder="Name (register)"><input id="authEmail" placeholder="Email"><input id="authPassword" type="password" placeholder="Password"><button type="button" id="registerBtn">Register</button><button type="button" id="loginBtn">Login</button><button type="button" id="logoutBtn">Logout</button></div></section>
-<section class="dashboard">
+        <div class="auth-container">
 
-            <h2>My Dashboard</h2>
-            <p>Manage your academic tasks in one place.</p>
+            <h1>ClassFlow</h1>
 
-            <!-- Task Form -->
-            <div class="task-form">
+            <p id="authMessage">
+                Welcome back! Please login to continue.
+            </p>
+
+            <form id="authForm" class="auth-form">
 
                 <input
                     type="text"
-                    id="taskTitle"
-                    placeholder="Enter task title"
+                    id="authName"
+                    placeholder="Your name"
+                    autocomplete="name"
+                    hidden
                 >
 
                 <input
-                    type="date"
-                    id="taskDeadline"
+                    type="email"
+                    id="authEmail"
+                    placeholder="Email address"
+                    autocomplete="email"
+                    required
                 >
 
-                <!-- Priority Picker -->
-                <div class="priority-picker">
+                <input
+                    type="password"
+                    id="authPassword"
+                    placeholder="Password"
+                    autocomplete="current-password"
+                    required
+                >
 
-                    <select id="taskPriority" class="priority-native">
-                        <option value="low">Low Priority</option>
-                        <option value="medium" selected>Medium Priority</option>
-                        <option value="high">High Priority</option>
+                <button type="submit" id="loginBtn">
+                    Login
+                </button>
+
+                <button type="button" id="registerBtn" hidden>
+                    Create Account
+                </button>
+
+            </form>
+
+            <p id="authError" class="auth-error"></p>
+
+            <div class="auth-switch">
+                <span id="authSwitchText">
+                    Don't have an account?
+                </span>
+
+                <a href="#" id="authSwitchBtn">
+                    Register
+                </a>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- DASHBOARD PAGE -->
+    <div id="dashboardPage" hidden>
+
+        <header>
+            <h1>ClassFlow</h1>
+            <p>Stay focused, Stay on track.</p>
+        </header>
+
+        <main>
+
+            <section class="dashboard">
+
+                <!-- Account Information -->
+                <div class="account-section" id="accountSection">
+
+                    <h3>Welcome to ClassFlow!</h3>
+
+                    <div id="userInfo">
+                        <p id="welcomeUser"></p>
+                        <button type="button" id="logoutBtn">
+                            Logout
+                        </button>
+                    </div>
+
+                </div>
+
+
+                <h2>My Dashboard</h2>
+
+                <p>Manage your academic tasks in one place.</p>
+
+
+                <!-- Task Form -->
+                <div class="task-form">
+
+                    <input
+                        type="text"
+                        id="taskTitle"
+                        placeholder="Enter task title"
+                    >
+
+                    <input
+                        type="date"
+                        id="taskDeadline"
+                    >
+
+                    <!-- Priority Picker -->
+                    <div class="priority-picker">
+
+                        <select id="taskPriority" class="priority-native">
+                            <option value="low">Low Priority</option>
+                            <option value="medium" selected>Medium Priority</option>
+                            <option value="high">High Priority</option>
+                        </select>
+
+                        <button type="button" id="priorityToggle" class="priority-toggle">
+                            <span id="priorityLabel">Medium Priority</span>
+                            <span>⌄</span>
+                        </button>
+
+                        <div id="priorityMenu" class="priority-menu">
+                            <button type="button" data-priority="low">Low Priority</button>
+                            <button type="button" data-priority="medium">Medium Priority</button>
+                            <button type="button" data-priority="high">High Priority</button>
+                        </div>
+
+                    </div>
+
+                    <button type="button" id="addTaskBtn">
+                        Add Task
+                    </button>
+
+                </div>
+
+
+                <!-- Task Counter -->
+                <div class="task-counter">
+
+                    <p>
+                        Total Tasks:
+                        <span id="totalTasks">0</span>
+                    </p>
+
+                    <p>
+                        Completed:
+                        <span id="completedTasks">0</span>
+                    </p>
+
+                </div>
+
+
+                <!-- Progress -->
+                <div class="progress-section">
+
+                    <div class="progress-info">
+                        <span>My Progress</span>
+                        <span id="progressPercentage">0%</span>
+                    </div>
+
+                    <div class="progress-track">
+                        <div id="progressBar"></div>
+                    </div>
+
+                </div>
+
+
+                <!-- My Tasks -->
+                <h3>My Tasks</h3>
+
+                <input
+                    type="text"
+                    id="searchTask"
+                    placeholder="Search your tasks..."
+                >
+
+
+                <!-- Sort -->
+                <div class="priority-picker sort-picker">
+
+                    <select id="sortTasks" class="priority-native">
+                        <option value="default">Default Order</option>
+                        <option value="priority">Highest Priority First</option>
+                        <option value="deadline">Nearest Deadline First</option>
                     </select>
 
-                    <button type="button" id="priorityToggle" class="priority-toggle">
-                        <span id="priorityLabel">Medium Priority</span>
+                    <button type="button" id="sortToggle" class="priority-toggle">
+                        <span id="sortLabel">Default Order</span>
                         <span>⌄</span>
                     </button>
 
-                    <div id="priorityMenu" class="priority-menu">
-                        <button type="button" data-priority="low">Low Priority</button>
-                        <button type="button" data-priority="medium">Medium Priority</button>
-                        <button type="button" data-priority="high">High Priority</button>
+                    <div id="sortMenu" class="priority-menu">
+                        <button type="button" data-sort="default">Default Order</button>
+                        <button type="button" data-sort="priority">Highest Priority First</button>
+                        <button type="button" data-sort="deadline">Nearest Deadline First</button>
                     </div>
 
                 </div>
 
-                <select id="taskCategory"><option>Assignments</option><option>Exams</option><option>Projects</option></select><button type="button" id="addTaskBtn">Add Task</button>
 
-            </div>
+                <!-- Filters -->
+                <div class="task-filters">
 
-            <!-- Task Counter -->
-            <div class="task-counter">
+                    <button class="filter-btn active" data-filter="all">
+                        All Tasks
+                    </button>
 
-                <p>
-                    Total Tasks:
-                    <span id="totalTasks">0</span>
-                </p>
+                    <button class="filter-btn" data-filter="pending">
+                        Pending
+                    </button>
 
-                <p>
-                    Completed:
-                    <span id="completedTasks">0</span>
-                </p>
+                    <button class="filter-btn" data-filter="completed">
+                        Completed
+                    </button>
 
-            </div>
-
-            <!-- Progress Bar -->
-            <div class="progress-section">
-
-                <div class="progress-info">
-                    <span>My Progress</span>
-                    <span id="progressPercentage">0%</span>
                 </div>
 
-                <div class="progress-track">
-                    <div id="progressBar"></div>
-                </div>
 
-            </div>
+                <!-- Task List -->
+                <ul id="taskList"></ul>
 
-            <!-- Task List Section -->
-            <h3>My Tasks</h3>
 
-            <!-- Search -->
-            <input
-                type="text"
-                id="searchTask"
-                placeholder="Search your tasks..."
-            >
+                <!-- Edit Task Modal -->
+                <div id="editModal" class="edit-modal">
 
-            <!-- Custom Sort Dropdown -->
-            <div class="priority-picker sort-picker">
+                    <div class="edit-box">
 
-                <select id="sortTasks" class="priority-native">
-                    <option value="default">Default Order</option>
-                    <option value="priority">Highest Priority First</option>
-                    <option value="deadline">Nearest Deadline First</option>
-                </select>
+                        <h2>Edit Task</h2>
 
-                <button type="button" id="sortToggle" class="priority-toggle">
-                    <span id="sortLabel">Default Order</span>
-                    <span>⌄</span>
-                </button>
+                        <label for="editTitle">Task Title</label>
+                        <input type="text" id="editTitle">
 
-                <div id="sortMenu" class="priority-menu">
-                    <button type="button" data-sort="default">Default Order</button>
-                    <button type="button" data-sort="priority">Highest Priority First</button>
-                    <button type="button" data-sort="deadline">Nearest Deadline First</button>
-                </div>
+                        <label for="editDeadline">Deadline</label>
+                        <input type="date" id="editDeadline">
 
-            </div>
+                        <label for="editPriority">Priority</label>
 
-            <!-- Task Filters -->
-            <div class="task-filters">
+                        <select id="editPriority">
+                            <option value="low">Low Priority</option>
+                            <option value="medium">Medium Priority</option>
+                            <option value="high">High Priority</option>
+                        </select>
 
-                <button class="filter-btn active" data-filter="all">
-                    All Tasks
-                </button>
+                        <div class="edit-actions">
+                            <button type="button" id="cancelEdit">
+                                Cancel
+                            </button>
 
-                <button class="filter-btn" data-filter="pending">
-                    Pending
-                </button>
+                            <button type="button" id="saveEdit">
+                                Save Changes
+                            </button>
+                        </div>
 
-                <button class="filter-btn" data-filter="completed">
-                    Completed
-                </button>
-
-            </div>
-
-            <!-- Task List -->
-            <ul id="taskList"></ul>
-
-            <!-- Edit Task Modal -->
-            <div id="editModal" class="edit-modal">
-
-                <div class="edit-box">
-
-                    <h2>Edit Task</h2>
-
-                    <label for="editTitle">Task Title</label>
-                    <input type="text" id="editTitle">
-
-                    <label for="editDeadline">Deadline</label>
-                    <input type="date" id="editDeadline">
-
-                    <label for="editPriority">Priority</label>
-                    <select id="editPriority">
-                        <option value="low">Low Priority</option>
-                        <option value="medium">Medium Priority</option>
-                        <option value="high">High Priority</option>
-                    </select>
-
-                    <div class="edit-actions">
-                        <button type="button" id="cancelEdit">Cancel</button>
-                        <button type="button" id="saveEdit">Save Changes</button>
                     </div>
 
                 </div>
 
-            </div>
+            </section>
 
-        </section>
-    </main>
+        </main>
 
-    <!-- JavaScript -->
+    </div>
+
+
     <script src="script.js"></script>
 
 </body>
