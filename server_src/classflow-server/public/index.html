@@ -1,16 +1,187 @@
-<!doctype html><html><head><meta charset=utf-8><title>ClassFlow</title><style>body{font-family:Arial;max-width:800px;margin:40px auto;padding:20px}input,select,button{padding:10px;margin:5px}li{margin:8px 0}</style></head><body>
-<h1>ClassFlow</h1><p>Backend + Electron test page</p>
-<div id=auth><input id=regName placeholder=Name><input id=regEmail placeholder=Email><input id=regPassword type=password placeholder=Password><button onclick=register()>Register</button><button onclick=login()>Login</button></div>
-<div><input id=taskTitle placeholder="Task title"><select id=category><option>Assignments</option><option>Exams</option><option>Projects</option></select><select id=priority><option>High</option><option selected>Medium</option><option>Low</option></select><input id=deadline type=date><button onclick=addTask()>Add Task</button><button onclick=loadTasks()>Load Tasks</button><button onclick=exportTasks()>Export CSV (Electron)</button></div>
-<p id=msgBox></p><ul id=taskList></ul>
-<script>
-let token=localStorage.getItem('token')||'',currentTasks=[];
-const api=async(path,opt={})=>{const r=await fetch('/api'+path,{...opt,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token}});const j=await r.json();msgBox.textContent=j.message;if(!j.success)throw j;return j.data};
-async function log(m){if(window.classflow)await window.classflow.logActivity(m)}
-async function register(){await api('/auth/register',{method:'POST',body:JSON.stringify({name:regName.value,email:regEmail.value,password:regPassword.value})});await login()}
-async function login(){const d=await api('/auth/login',{method:'POST',body:JSON.stringify({email:regEmail.value,password:regPassword.value})});token=d.token;localStorage.setItem('token',token);await log('User logged in: '+d.user.email);loadTasks()}
-async function addTask(){await api('/tasks',{method:'POST',body:JSON.stringify({title:taskTitle.value,category:category.value,priority:priority.value,deadline:deadline.value||null})});await log('Task created: '+taskTitle.value);if(window.classflow)window.classflow.showNotification('ClassFlow','Task created: '+taskTitle.value);loadTasks()}
-async function loadTasks(){currentTasks=await api('/tasks');taskList.innerHTML=currentTasks.map(t=>`<li>${t.title} - ${t.category} - ${t.priority} - ${t.status} ${t.deadline||''} <button onclick="del(${t.id})">Delete</button></li>`).join('')}
-async function del(id){await api('/tasks/'+id,{method:'DELETE'});await log('Task deleted: '+id);loadTasks()}
-async function exportTasks(){if(!window.classflow){alert('CSV export only works in Electron');return}const r=await window.classflow.exportTasks(currentTasks);alert('Exported to '+r.file)}
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ClassFlow - Student Task Manager</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Coiny&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>ClassFlow</h1>
+        <p>Stay focused, Stay on track.</p>
+    </header>
+
+    <main>
+        <section class="dashboard" style="margin-bottom:16px"><h2>Account</h2><p id="authMsg">Register or login. Tasks sync with Electron and Android through the server.</p><div class="task-form"><input id="regName" placeholder="Name (register)"><input id="authEmail" placeholder="Email"><input id="authPassword" type="password" placeholder="Password"><button type="button" id="registerBtn">Register</button><button type="button" id="loginBtn">Login</button><button type="button" id="logoutBtn">Logout</button></div></section>
+<section class="dashboard">
+
+            <h2>My Dashboard</h2>
+            <p>Manage your academic tasks in one place.</p>
+
+            <!-- Task Form -->
+            <div class="task-form">
+
+                <input
+                    type="text"
+                    id="taskTitle"
+                    placeholder="Enter task title"
+                >
+
+                <input
+                    type="date"
+                    id="taskDeadline"
+                >
+
+                <!-- Priority Picker -->
+                <div class="priority-picker">
+
+                    <select id="taskPriority" class="priority-native">
+                        <option value="low">Low Priority</option>
+                        <option value="medium" selected>Medium Priority</option>
+                        <option value="high">High Priority</option>
+                    </select>
+
+                    <button type="button" id="priorityToggle" class="priority-toggle">
+                        <span id="priorityLabel">Medium Priority</span>
+                        <span>⌄</span>
+                    </button>
+
+                    <div id="priorityMenu" class="priority-menu">
+                        <button type="button" data-priority="low">Low Priority</button>
+                        <button type="button" data-priority="medium">Medium Priority</button>
+                        <button type="button" data-priority="high">High Priority</button>
+                    </div>
+
+                </div>
+
+                <select id="taskCategory"><option>Assignments</option><option>Exams</option><option>Projects</option></select><button type="button" id="addTaskBtn">Add Task</button>
+
+            </div>
+
+            <!-- Task Counter -->
+            <div class="task-counter">
+
+                <p>
+                    Total Tasks:
+                    <span id="totalTasks">0</span>
+                </p>
+
+                <p>
+                    Completed:
+                    <span id="completedTasks">0</span>
+                </p>
+
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="progress-section">
+
+                <div class="progress-info">
+                    <span>My Progress</span>
+                    <span id="progressPercentage">0%</span>
+                </div>
+
+                <div class="progress-track">
+                    <div id="progressBar"></div>
+                </div>
+
+            </div>
+
+            <!-- Task List Section -->
+            <h3>My Tasks</h3>
+
+            <!-- Search -->
+            <input
+                type="text"
+                id="searchTask"
+                placeholder="Search your tasks..."
+            >
+
+            <!-- Custom Sort Dropdown -->
+            <div class="priority-picker sort-picker">
+
+                <select id="sortTasks" class="priority-native">
+                    <option value="default">Default Order</option>
+                    <option value="priority">Highest Priority First</option>
+                    <option value="deadline">Nearest Deadline First</option>
+                </select>
+
+                <button type="button" id="sortToggle" class="priority-toggle">
+                    <span id="sortLabel">Default Order</span>
+                    <span>⌄</span>
+                </button>
+
+                <div id="sortMenu" class="priority-menu">
+                    <button type="button" data-sort="default">Default Order</button>
+                    <button type="button" data-sort="priority">Highest Priority First</button>
+                    <button type="button" data-sort="deadline">Nearest Deadline First</button>
+                </div>
+
+            </div>
+
+            <!-- Task Filters -->
+            <div class="task-filters">
+
+                <button class="filter-btn active" data-filter="all">
+                    All Tasks
+                </button>
+
+                <button class="filter-btn" data-filter="pending">
+                    Pending
+                </button>
+
+                <button class="filter-btn" data-filter="completed">
+                    Completed
+                </button>
+
+            </div>
+
+            <!-- Task List -->
+            <ul id="taskList"></ul>
+
+            <!-- Edit Task Modal -->
+            <div id="editModal" class="edit-modal">
+
+                <div class="edit-box">
+
+                    <h2>Edit Task</h2>
+
+                    <label for="editTitle">Task Title</label>
+                    <input type="text" id="editTitle">
+
+                    <label for="editDeadline">Deadline</label>
+                    <input type="date" id="editDeadline">
+
+                    <label for="editPriority">Priority</label>
+                    <select id="editPriority">
+                        <option value="low">Low Priority</option>
+                        <option value="medium">Medium Priority</option>
+                        <option value="high">High Priority</option>
+                    </select>
+
+                    <div class="edit-actions">
+                        <button type="button" id="cancelEdit">Cancel</button>
+                        <button type="button" id="saveEdit">Save Changes</button>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+    </main>
+
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+
+</body>
+</html>

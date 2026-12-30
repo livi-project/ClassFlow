@@ -21,7 +21,8 @@
     </header>
 
     <main>
-        <section class="dashboard">
+        <section class="dashboard" style="margin-bottom:16px"><h2>Account</h2><p id="authMsg">Register or login. Tasks sync with Electron and Android through the server.</p><div class="task-form"><input id="regName" placeholder="Name (register)"><input id="authEmail" placeholder="Email"><input id="authPassword" type="password" placeholder="Password"><button type="button" id="registerBtn">Register</button><button type="button" id="loginBtn">Login</button><button type="button" id="logoutBtn">Logout</button></div></section>
+<section class="dashboard">
 
             <h2>My Dashboard</h2>
             <p>Manage your academic tasks in one place.</p>
@@ -62,7 +63,7 @@
 
                 </div>
 
-                <button type="button" id="addTaskBtn">Add Task</button>
+                <select id="taskCategory"><option>Assignments</option><option>Exams</option><option>Projects</option></select><button type="button" id="addTaskBtn">Add Task</button>
 
             </div>
 
