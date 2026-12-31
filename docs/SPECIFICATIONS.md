@@ -296,3 +296,8 @@ The default backend server port is 3000.
 ## 14. Project Objective
 
 ClassFlow aims to improve student productivity by providing an organized, accessible, and consistent academic task management experience across multiple platforms.
+## Desktop Notification Fallback
+
+ClassFlow attempts to display native desktop notifications through Electron IPC. If the notification request fails, an in-app reminder is displayed instead.
+
+CSV export, activity logging, and the in-app notification fallback were successfully verified during local testing. Native macOS notification delivery remains a known limitation.

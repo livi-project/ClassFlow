@@ -303,16 +303,23 @@ if (window.classflow) {
     notificationBtn.addEventListener("click", async function () {
 
         try {
-            await window.classflow.showNotification(
+            const result = await window.classflow.showNotification(
                 "ClassFlow",
-                "Your desktop notification is working!"
+                "Stay focused, Stay on track!"
             );
 
-            await window.classflow.logActivity("Desktop notification tested");
+            if (!result || !result.success) {
+                throw new Error("Native notification unavailable");
+            }
+
+            await window.classflow.logActivity("Desktop notification requested");
 
         } catch (error) {
-            console.error(error);
-            alert("Notification failed.");
+            console.warn("Native notification unavailable:", error);
+
+            alert("ClassFlow Reminder: Stay focused and keep track of your academic tasks!");
+
+            await window.classflow.logActivity("In-app notification displayed");
         }
 
     });

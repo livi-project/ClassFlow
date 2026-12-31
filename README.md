@@ -254,3 +254,14 @@ Detailed functional requirements, API endpoints, database structure, authenticat
 ## Project Goal
 
 ClassFlow aims to help students stay organized, manage academic responsibilities, and track their progress through a simple and consistent cross-platform experience.
+
+## Final Desktop Testing
+
+- CSV task export: Passed.
+- Activity logging: Passed.
+- Browser and Electron synchronization: Passed.
+- macOS Intel application packaging: Passed (unsigned local build).
+- In-app notification fallback: Passed.
+- Native macOS notification delivery: Unsuccessful during local testing.
+
+When the native notification request fails, ClassFlow displays an in-app reminder instead.

@@ -24,7 +24,6 @@ function createWindow() {
             console.error('Failed to load ClassFlow:', error);
         });
 
-    win.webContents.openDevTools();
 }
 
 
