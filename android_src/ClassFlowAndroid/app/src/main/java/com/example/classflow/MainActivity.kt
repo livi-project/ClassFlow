@@ -4,7 +4,11 @@ import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,21 +16,32 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Typography
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,8 +51,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import com.example.classflow.R
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -46,12 +65,39 @@ import kotlinx.coroutines.launch
 import org.json.JSONObject
 import retrofit2.HttpException
 
+private val CoinyFont = FontFamily(Font(R.font.coiny))
+
+private val ClassFlowTypography = Typography(displayLarge = TextStyle(fontFamily = CoinyFont), displayMedium = TextStyle(fontFamily = CoinyFont), displaySmall = TextStyle(fontFamily = CoinyFont), headlineLarge = TextStyle(fontFamily = CoinyFont), headlineMedium = TextStyle(fontFamily = CoinyFont), headlineSmall = TextStyle(fontFamily = CoinyFont), titleLarge = TextStyle(fontFamily = CoinyFont), titleMedium = TextStyle(fontFamily = CoinyFont), titleSmall = TextStyle(fontFamily = CoinyFont), bodyLarge = TextStyle(fontFamily = CoinyFont), bodyMedium = TextStyle(fontFamily = CoinyFont), bodySmall = TextStyle(fontFamily = CoinyFont), labelLarge = TextStyle(fontFamily = CoinyFont), labelMedium = TextStyle(fontFamily = CoinyFont), labelSmall = TextStyle(fontFamily = CoinyFont))
+private val FlowPurple = Color(0xFF4056A1)
+private val FlowBackground = Color(0xFFF4F6FB)
+private val FlowInk = Color(0xFF263247)
+private val FlowMuted = Color(0xFF77829B)
+private val FlowBorder = Color(0xFFE1E5F0)
+private val FlowRed = Color(0xFFE45B65)
+private val FlowYellow = Color(0xFFFFC94A)
+private val FlowPalePurple = Color(0xFFEEF0FA)
+private val FlowPaleYellow = Color(0xFFFFF6D9)
+
+private val ClassFlowColors = lightColorScheme(
+    primary = FlowPurple,
+    onPrimary = Color.White,
+    secondary = FlowYellow,
+    background = FlowBackground,
+    surface = Color.White,
+    onBackground = FlowInk,
+    onSurface = FlowInk,
+    error = FlowRed
+)
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {
+            MaterialTheme(colorScheme = ClassFlowColors, typography = ClassFlowTypography) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = FlowBackground
+                ) {
                     ClassFlowApp()
                 }
             }
@@ -59,7 +105,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-// Turn a Retrofit error into the backend's message, e.g. "Wrong email or password"
+// Turn a Retrofit error into the backend's message, e.g. "Wrong email or password".
 fun errorMessage(e: Exception): String {
     if (e is HttpException) {
         val body = e.response()?.errorBody()?.string()
@@ -77,7 +123,7 @@ fun errorMessage(e: Exception): String {
 
 @Composable
 fun ClassFlowApp() {
-    val context = LocalContext.current
+    val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember { context.getSharedPreferences("classflow", Context.MODE_PRIVATE) }
     val scope = rememberCoroutineScope()
 
@@ -96,7 +142,7 @@ fun ClassFlowApp() {
 
     fun auth() = "Bearer $token"
 
-    // Always reload from the server so Browser/Electron/Android stay in sync
+    // Keep Browser, Electron, and Android synchronized through the same backend.
     suspend fun loadTasks() {
         if (token.isBlank()) return
         loading = true
@@ -132,7 +178,6 @@ fun ClassFlowApp() {
                     loading = true
                     try {
                         if (isRegister) {
-                            // Register does not return a token, so log in right after
                             ApiClient.api.register(RegisterRequest(name, email, password))
                         }
                         val result = ApiClient.api.login(LoginRequest(email, password))
@@ -170,108 +215,174 @@ fun ClassFlowApp() {
         matchesSearch && matchesFilter
     }
 
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Text("ClassFlow", fontSize = 28.sp, fontWeight = FontWeight.Bold)
-        Text("Logged in as $userName")
-        Spacer(Modifier.height(8.dp))
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            Spacer(Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column {
+                    Text(
+                        "ClassFlow",
+                        fontSize = 34.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontFamily = CoinyFont,
+                        color = FlowPurple
+                    )
+                    Text("Stay focused, Stay on track.", color = FlowMuted, fontSize = 13.sp)
+                }
+                TextButton(onClick = {
+                    token = ""
+                    userName = ""
+                    tasks = emptyList()
+                    prefs.edit().clear().apply()
+                }) {
+                    Text("Logout", color = FlowPurple, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            Text("Hi, $userName!", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = FlowInk)
+            Text("Manage your academic tasks in one place.", color = FlowMuted, fontSize = 13.sp)
+        }
 
-        // Dashboard
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(12.dp)) {
-                Text("My Dashboard", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                Text("Total tasks: $total    Completed: $completed")
-                Spacer(Modifier.height(6.dp))
-                LinearProgressIndicator(
-                    progress = { percent / 100f },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Text("Progress: $percent%")
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                border = BorderStroke(1.dp, FlowBorder),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("My Dashboard", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = FlowInk)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        StatBox("Total tasks", total.toString(), Modifier.weight(1f), FlowPalePurple)
+                        StatBox("Completed", completed.toString(), Modifier.weight(1f), FlowPaleYellow)
+                    }
+                    LinearProgressIndicator(
+                        progress = { (percent.coerceIn(0, 100)) / 100f },
+                        modifier = Modifier.fillMaxWidth().height(9.dp),
+                        color = FlowPurple,
+                        trackColor = FlowPalePurple
+                    )
+                    Text("Your progress: $percent%", color = FlowMuted, fontSize = 12.sp)
+                }
             }
         }
-        Spacer(Modifier.height(10.dp))
 
-        OutlinedTextField(
-            value = search,
-            onValueChange = { search = it },
-            label = { Text("Search your tasks") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("All", "Pending", "Completed").forEach { name ->
-                FilterChip(
-                    selected = filter == name,
-                    onClick = { filter = name },
-                    label = { Text(name) }
-                )
+        item {
+            OutlinedTextField(
+                value = search,
+                onValueChange = { search = it },
+                label = { Text("Search your tasks") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                colors = flowTextFieldColors()
+            )
+        }
+
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                listOf("All", "Pending", "Completed").forEach { name ->
+                    FilterChip(
+                        selected = filter == name,
+                        onClick = { filter = name },
+                        label = { Text(name, fontWeight = FontWeight.SemiBold) },
+                        shape = RoundedCornerShape(14.dp),
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = FlowPurple,
+                            selectedLabelColor = Color.White,
+                            containerColor = Color.White,
+                            labelColor = FlowInk
+                        ),
+                    )
+                }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { showAdd = true }) { Text("Add Task") }
-            OutlinedButton(onClick = { scope.launch { loadTasks() } }) { Text("Refresh") }
-            OutlinedButton(onClick = {
-                token = ""
-                userName = ""
-                tasks = emptyList()
-                prefs.edit().clear().apply()
-            }) { Text("Logout") }
+
+        item {
+            Button(
+                onClick = { showAdd = true },
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = FlowPurple)
+            ) {
+                Text("+  Add Task", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            }
         }
 
         if (loading) {
-            Spacer(Modifier.height(10.dp))
-            CircularProgressIndicator()
-        }
-        if (message.isNotBlank()) {
-            Spacer(Modifier.height(6.dp))
-            Text(message, color = MaterialTheme.colorScheme.error)
-        }
-        Spacer(Modifier.height(10.dp))
-
-        if (shownTasks.isEmpty() && !loading) {
-            Text("No tasks here yet.")
-        }
-
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(shownTasks, key = { it.id }) { task ->
-                TaskCard(
-                    task = task,
-                    onToggle = { checked ->
-                        scope.launch {
-                            try {
-                                ApiClient.api.updateTask(
-                                    auth(), task.id,
-                                    TaskRequest(
-                                        title = task.title,
-                                        description = task.description ?: "",
-                                        category = task.category,
-                                        priority = task.priority,
-                                        status = if (checked) "Completed" else "To Do",
-                                        deadline = task.deadlineText().ifBlank { null }
-                                    )
-                                )
-                                loadTasks()
-                            } catch (e: Exception) {
-                                message = errorMessage(e)
-                            }
-                        }
-                    },
-                    onEdit = { editing = task },
-                    onDelete = {
-                        scope.launch {
-                            try {
-                                ApiClient.api.deleteTask(auth(), task.id)
-                                loadTasks()
-                            } catch (e: Exception) {
-                                message = errorMessage(e)
-                            }
-                        }
-                    }
-                )
+            item {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = FlowPurple)
+                }
             }
         }
+
+        if (message.isNotBlank()) {
+            item { Text(message, color = MaterialTheme.colorScheme.error, fontSize = 13.sp) }
+        }
+
+        if (shownTasks.isEmpty() && !loading) {
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = BorderStroke(1.dp, FlowBorder)
+                ) {
+                    Text(
+                        "No tasks here yet. Add your first task!",
+                        modifier = Modifier.padding(18.dp),
+                        color = FlowMuted
+                    )
+                }
+            }
+        }
+
+        items(shownTasks, key = { it.id }) { task ->
+            TaskCard(
+                task = task,
+                onToggle = { checked ->
+                    scope.launch {
+                        try {
+                            ApiClient.api.updateTask(
+                                auth(), task.id,
+                                TaskRequest(
+                                    title = task.title,
+                                    description = task.description ?: "",
+                                    category = task.category,
+                                    priority = task.priority,
+                                    status = if (checked) "Completed" else "To Do",
+                                    deadline = task.deadlineText().ifBlank { null }
+                                )
+                            )
+                            loadTasks()
+                        } catch (e: Exception) {
+                            message = errorMessage(e)
+                        }
+                    }
+                },
+                onEdit = { editing = task },
+                onDelete = {
+                    scope.launch {
+                        try {
+                            ApiClient.api.deleteTask(auth(), task.id)
+                            loadTasks()
+                        } catch (e: Exception) {
+                            message = errorMessage(e)
+                        }
+                    }
+                }
+            )
+        }
+        item { Spacer(Modifier.height(12.dp)) }
     }
 
     if (showAdd) {
@@ -314,6 +425,20 @@ fun ClassFlowApp() {
 }
 
 @Composable
+private fun StatBox(label: String, value: String, modifier: Modifier = Modifier, tint: Color) {
+    Surface(
+        modifier = modifier,
+        color = tint,
+        shape = RoundedCornerShape(15.dp)
+    ) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+            Text(value, fontSize = 23.sp, fontWeight = FontWeight.Bold, color = FlowPurple)
+            Text(label, fontSize = 11.sp, color = FlowMuted)
+        }
+    }
+}
+
+@Composable
 fun LoginScreen(
     message: String,
     loading: Boolean,
@@ -325,60 +450,103 @@ fun LoginScreen(
     var password by remember { mutableStateOf("") }
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.Center
+        modifier = Modifier.fillMaxSize().background(FlowBackground).verticalScroll(rememberScrollState()).padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("ClassFlow", fontSize = 32.sp, fontWeight = FontWeight.Bold)
-        Text("Keep your studies in flow")
-        Spacer(Modifier.height(20.dp))
-
-        if (isRegister) {
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text("Name") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
-            )
-            Spacer(Modifier.height(8.dp))
-        }
-        OutlinedTextField(
-            value = email,
-            onValueChange = { email = it },
-            label = { Text("Email") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true
+        Spacer(Modifier.height(28.dp))
+        Text(
+            "ClassFlow",
+            fontSize = 42.sp,
+            fontWeight = FontWeight.ExtraBold,
+            fontFamily = CoinyFont,
+            color = FlowPurple
         )
-        Spacer(Modifier.height(8.dp))
-        OutlinedTextField(
-            value = password,
-            onValueChange = { password = it },
-            label = { Text("Password") },
+        Text("Stay focused, Stay on track.", color = FlowMuted, fontSize = 14.sp)
+        Spacer(Modifier.height(26.dp))
+
+        Card(
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation()
-        )
-        Spacer(Modifier.height(16.dp))
-
-        Button(
-            onClick = { onLogin(name.trim(), email.trim(), password, isRegister) },
-            enabled = !loading && email.isNotBlank() && password.isNotBlank() &&
-                (!isRegister || name.isNotBlank()),
-            modifier = Modifier.fillMaxWidth()
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            border = BorderStroke(1.dp, FlowBorder),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
-            Text(if (isRegister) "Register" else "Login")
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    if (isRegister) "Create your account" else "Welcome back!",
+                    fontSize = 21.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = FlowInk
+                )
+                Text(
+                    if (isRegister) "Sign up to organize your study tasks." else "Log in to manage your study tasks.",
+                    color = FlowMuted,
+                    fontSize = 13.sp
+                )
+                if (isRegister) {
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = { Text("Name") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
+                        colors = flowTextFieldColors()
+                    )
+                }
+                OutlinedTextField(
+                    value = email,
+                    onValueChange = { email = it },
+                    label = { Text("Email") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = flowTextFieldColors()
+                )
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = { password = it },
+                    label = { Text("Password") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = flowTextFieldColors()
+                )
+                Button(
+                    onClick = { onLogin(name.trim(), email.trim(), password, isRegister) },
+                    enabled = !loading && email.isNotBlank() && password.isNotBlank() &&
+                        (!isRegister || name.isNotBlank()),
+                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                    shape = RoundedCornerShape(15.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = FlowPurple)
+                ) {
+                    Text(if (isRegister) "Register" else "Login", fontWeight = FontWeight.Bold)
+                }
+                TextButton(
+                    onClick = { isRegister = !isRegister },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        if (isRegister) "Already have an account? Login" else "No account? Register",
+                        color = FlowPurple
+                    )
+                }
+                if (loading) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = FlowPurple)
+                    }
+                }
+                if (message.isNotBlank()) {
+                    Text(message, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+                }
+            }
         }
-        TextButton(
-            onClick = { isRegister = !isRegister },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(if (isRegister) "Already have an account? Login" else "No account? Register")
-        }
-
-        if (loading) CircularProgressIndicator()
-        if (message.isNotBlank()) {
-            Text(message, color = MaterialTheme.colorScheme.error)
-        }
+        Spacer(Modifier.height(28.dp))
     }
 }
 
@@ -390,30 +558,73 @@ fun TaskCard(
     onDelete: () -> Unit
 ) {
     val done = task.status == "Completed"
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(12.dp)) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(19.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = BorderStroke(1.dp, FlowBorder),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = done, onCheckedChange = onToggle)
                 Text(
-                    task.title,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 17.sp,
-                    textDecoration = if (done) TextDecoration.LineThrough else null
+                    text = if (done) "★" else "☆",
+                    color = if (done) FlowYellow else FlowRed,
+                    fontSize = 30.sp,
+                    modifier = Modifier.clickable { onToggle(!done) }.padding(end = 10.dp)
                 )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        task.title,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 17.sp,
+                        color = FlowInk,
+                        textDecoration = if (done) TextDecoration.LineThrough else null
+                    )
+                    Text(
+                        if (task.deadlineText().isBlank()) "No deadline" else "Deadline: ${task.deadlineText()}",
+                        color = FlowMuted,
+                        fontSize = 11.sp
+                    )
+                }
             }
             if (!task.description.isNullOrBlank()) {
-                Text(task.description)
+                Text(task.description, color = FlowMuted, fontSize = 13.sp)
             }
-            Text("${task.category}  •  ${task.priority} Priority  •  ${task.status}")
-            Text(
-                if (task.deadlineText().isBlank()) "No deadline"
-                else "Deadline: ${task.deadlineText()}"
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                SmallTag(task.category, FlowPalePurple, FlowPurple)
+                SmallTag("${task.priority} priority", FlowPaleYellow, FlowInk)
+                if (done) SmallTag("Completed", FlowPaleYellow, FlowInk)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onEdit) { Text("Edit") }
-                OutlinedButton(onClick = onDelete) { Text("Delete") }
+                OutlinedButton(
+                    onClick = onEdit,
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, FlowBorder)
+                ) { Text("Edit", color = FlowPurple) }
+                OutlinedButton(
+                    onClick = onDelete,
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, Color(0xFFF1D5D8))
+                ) { Text("Delete", color = FlowRed) }
             }
         }
+    }
+}
+
+@Composable
+private fun SmallTag(text: String, background: Color, foreground: Color) {
+    Surface(color = background, shape = RoundedCornerShape(8.dp)) {
+        Text(
+            text,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+            color = foreground,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.SemiBold
+        )
     }
 }
 
@@ -434,83 +645,125 @@ fun TaskDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        shape = RoundedCornerShape(22.dp),
+        containerColor = Color.White,
+        title = {
+            Text(title, color = FlowPurple, fontWeight = FontWeight.Bold, fontSize = 21.sp)
+        },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
                 OutlinedTextField(
                     value = taskTitle,
                     onValueChange = { taskTitle = it },
-                    label = { Text("Title") },
-                    singleLine = true
+                    label = { Text("Task title") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    shape = RoundedCornerShape(13.dp),
+                    colors = flowTextFieldColors()
                 )
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text("Description") }
+                    label = { Text("Description") },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(13.dp),
+                    colors = flowTextFieldColors()
                 )
-                Text("Category", fontWeight = FontWeight.Bold)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Category", fontWeight = FontWeight.Bold, color = FlowInk)
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     listOf("Assignments", "Exams", "Projects").forEach { name ->
                         FilterChip(
                             selected = category == name,
                             onClick = { category = name },
-                            label = { Text(name) }
+                            label = { Text(name, fontSize = 11.sp) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = FlowPurple,
+                                selectedLabelColor = Color.White
+                            )
                         )
                     }
                 }
-                Text("Priority", fontWeight = FontWeight.Bold)
+                Text("Priority", fontWeight = FontWeight.Bold, color = FlowInk)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("Low", "Medium", "High").forEach { name ->
                         FilterChip(
                             selected = priority == name,
                             onClick = { priority = name },
-                            label = { Text(name) }
+                            label = { Text(name) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = FlowPurple,
+                                selectedLabelColor = Color.White
+                            )
                         )
                     }
                 }
-                Text("Status", fontWeight = FontWeight.Bold)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Status", fontWeight = FontWeight.Bold, color = FlowInk)
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf("To Do", "In Progress", "Completed").forEach { name ->
                         FilterChip(
                             selected = status == name,
                             onClick = { status = name },
-                            label = { Text(name) }
+                            label = { Text(name, fontSize = 10.sp) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = FlowPurple,
+                                selectedLabelColor = Color.White
+                            )
                         )
                     }
                 }
                 OutlinedTextField(
                     value = deadline,
                     onValueChange = { deadline = it },
-                    label = { Text("Deadline (YYYY-MM-DD, can be empty)") },
-                    singleLine = true
+                    label = { Text("Deadline (YYYY-MM-DD)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    shape = RoundedCornerShape(13.dp),
+                    colors = flowTextFieldColors()
                 )
                 if (error.isNotBlank()) {
-                    Text(error, color = MaterialTheme.colorScheme.error)
+                    Text(error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
                 }
             }
         },
         confirmButton = {
-            Button(onClick = {
-                val date = deadline.trim()
-                when {
-                    taskTitle.isBlank() -> error = "Title is required"
-                    date.isNotBlank() && !Regex("""\d{4}-\d{2}-\d{2}""").matches(date) ->
-                        error = "Deadline must look like 2027-01-05"
-                    else -> onSave(
-                        TaskRequest(
-                            title = taskTitle.trim(),
-                            description = description.trim(),
-                            category = category,
-                            priority = priority,
-                            status = status,
-                            deadline = date.ifBlank { null }
+            Button(
+                onClick = {
+                    val date = deadline.trim()
+                    when {
+                        taskTitle.isBlank() -> error = "Title is required"
+                        date.isNotBlank() && !Regex("""\d{4}-\d{2}-\d{2}""").matches(date) ->
+                            error = "Deadline must look like 2027-01-05"
+                        else -> onSave(
+                            TaskRequest(
+                                title = taskTitle.trim(),
+                                description = description.trim(),
+                                category = category,
+                                priority = priority,
+                                status = status,
+                                deadline = date.ifBlank { null }
+                            )
                         )
-                    )
-                }
-            }) { Text("Save") }
+                    }
+                },
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = FlowPurple)
+            ) { Text("Save") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text("Cancel", color = FlowMuted) }
         }
     )
 }
+
+@Composable
+private fun flowTextFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedBorderColor = FlowPurple,
+    unfocusedBorderColor = FlowBorder,
+    focusedLabelColor = FlowPurple,
+    cursorColor = FlowPurple,
+    focusedTextColor = FlowInk,
+    unfocusedTextColor = FlowInk
+)

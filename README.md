@@ -6,9 +6,9 @@ ClassFlow is a cross-platform student productivity and academic task management 
 
 ## Project Overview
 
-ClassFlow helps students organize assignments, exams, and academic projects in one place. The application is available through a web browser, an Electron desktop application, and an Android application.
+ClassFlow helps students organize assignments, exams, and academic projects in one place through a web browser, an Electron desktop application, and an Android application.
 
-All three platforms communicate with a shared backend and MySQL database, allowing users to access and synchronize their academic tasks across different devices.
+All three platforms communicate with a shared Node.js/Express backend and MySQL database, allowing users to access and synchronize their academic tasks across platforms.
 
 ## Team Members
 
@@ -18,9 +18,9 @@ All three platforms communicate with a shared backend and MySQL database, allowi
 ## Main Features
 
 - User registration and login
-- Secure authentication using JWT
+- JWT authentication
 - Create, edit, and delete academic tasks
-- Task categories and priority management
+- Task categories, priorities, and status management
 - Deadline tracking
 - Task completion tracking
 - Task search and filtering
@@ -29,7 +29,7 @@ All three platforms communicate with a shared backend and MySQL database, allowi
 - CSV task export through Electron
 - Electron activity logging
 - Desktop notification integration
-- Consistent and user-friendly interface
+- Consistent interface using Coiny typography
 
 ## Technologies Used
 
@@ -39,7 +39,7 @@ All three platforms communicate with a shared backend and MySQL database, allowi
 - Database: MySQL
 - Authentication: JSON Web Token (JWT)
 - Desktop: Electron
-- Mobile: Kotlin and Android Studio
+- Mobile: Kotlin and Jetpack Compose
 - Version Control: Git and GitHub
 
 ## Prerequisites and Build Tools
@@ -48,10 +48,12 @@ All three platforms communicate with a shared backend and MySQL database, allowi
 - npm
 - MySQL Community Server 8.x
 - Android Studio
-- Android Emulator
-- Internet connection for installing dependencies and loading Google Fonts
+- Android Emulator (Medium Phone, API 35)
+- Internet connection for installing dependencies
 
 Electron is installed automatically through npm.
+
+VS Code is not required. Terminal on macOS or PowerShell on Windows can be used.
 
 ## How to Build and Run
 
@@ -59,9 +61,9 @@ Electron is installed automatically through npm.
 
 Install and start MySQL Community Server.
 
-The server automatically creates the `classflow` database and the required `users` and `tasks` tables if they do not already exist.
-
 MySQL should be running locally on port 3306.
+
+The server automatically creates the classflow database and the required users and tasks tables if they do not already exist.
 
 ### 2. Backend Server and Browser Client
 
@@ -83,11 +85,12 @@ For Windows PowerShell:
 
 ```powershell
 Copy-Item .env.example .env
+notepad .env
 ```
 
-Open `.env` and configure the database credentials, including `DB_PASSWORD`, according to your local MySQL configuration.
+Configure the database credentials in .env, including DB_PASSWORD, and set a secure JWT_SECRET.
 
-Do not commit the `.env` file to GitHub.
+Do not commit the .env file to GitHub.
 
 Install dependencies and start the server:
 
@@ -95,6 +98,15 @@ Install dependencies and start the server:
 npm install
 npm start
 ```
+
+If npm is blocked in Windows PowerShell, use:
+
+```powershell
+npm.cmd install
+npm.cmd start
+```
+
+Keep the server terminal running.
 
 Browser application:
 
@@ -104,7 +116,7 @@ Backend API:
 
 http://127.0.0.1:3000/api
 
-The browser client is served from the server's `public/` directory.
+The browser client is served from the server's public/ directory.
 
 ### 3. Electron Desktop Application
 
@@ -118,11 +130,11 @@ npm install
 npm start
 ```
 
-The Electron application connects to the backend server at:
+Electron connects to:
 
 http://127.0.0.1:3000
 
-Electron provides additional desktop functionality, including:
+Additional desktop features include:
 
 - Activity logging
 - CSV task export
@@ -133,47 +145,85 @@ Desktop notification delivery depends on operating system support and permission
 ### 4. Android Application
 
 1. Open Android Studio.
-2. Open the project located in `android_src/ClassFlowAndroid/`.
-3. Allow Gradle to synchronize the project.
-4. Start an Android emulator.
-5. Build and run the application.
+2. Open android_src/ClassFlowAndroid/.
+3. Select JVM 21 if prompted.
+4. Allow Gradle synchronization to finish.
+5. Start a Medium Phone emulator with API 35.
+6. Build and run the app configuration.
 
-Keep the backend server running while using the Android application.
+Keep the backend server running.
 
-The Android emulator connects to the backend using:
+The Android emulator connects to:
 
 http://10.0.2.2:3000/api
 
-Cleartext HTTP must be permitted in the Android application configuration for local development.
+Cleartext HTTP is enabled for local development.
+
+The Android interface uses a bundled Coiny font to maintain visual consistency with the browser and Electron applications.
 
 ## System Architecture
 
 ClassFlow follows a client-server architecture.
 
-The Browser, Electron, and Android clients communicate with the Node.js and Express backend through REST APIs. The backend connects to a shared MySQL database for storing user accounts and academic tasks.
+Browser, Electron, and Android clients communicate with the Node.js and Express backend through REST APIs.
 
-JWT authentication is used to protect user information and task-related API endpoints.
+The backend connects to a shared MySQL database for storing user accounts and academic tasks.
+
+JWT authentication protects user information and task-related API endpoints.
+
+## API Summary
+
+- GET /api/health
+- POST /api/auth/register
+- POST /api/auth/login
+- GET /api/auth/profile
+- GET /api/tasks
+- GET /api/tasks/:id
+- POST /api/tasks
+- PUT /api/tasks/:id
+- DELETE /api/tasks/:id
+- GET /api/dashboard
+- GET /api/progress
+
+Protected routes require an Authorization Bearer token.
 
 ## Application Testing
 
 To test cross-platform synchronization:
 
-1. Register a new account.
-2. Log in through the browser.
+1. Start the backend server.
+2. Register and log in through the browser.
 3. Create a new academic task.
-4. Log in to another client using the same account.
-5. Verify that the task appears.
-6. Update or complete the task.
-7. Refresh the other client and verify that the changes appear.
+4. Open Electron and log in using the same account.
+5. Verify that the same task appears.
+6. Open Android and log in using the same account.
+7. Edit, complete, or delete a task.
+8. Refresh the other clients to verify synchronization.
 
 Browser and Electron task management and synchronization have been successfully tested.
+
+## Troubleshooting
+
+- Database error: Check that MySQL is running on port 3306 and that the .env credentials are correct.
+- Missing .env: Copy .env.example and configure the required credentials.
+- Port 3000 already in use: Stop the previous server process before restarting.
+- Browser or Electron cannot connect: Make sure the backend server is running.
+- Android cannot connect: Use 10.0.2.2 instead of 127.0.0.1 inside the emulator.
+- Gradle or JVM error: Select JVM 21 and allow Gradle synchronization to finish.
+- npm blocked in PowerShell: Use npm.cmd instead of npm.
+
+## Presentation Slides
+
+[View ClassFlow Presentation Slides (PDF)](docs/classflow-presentation-slides.pdf)
 
 ## Presentation Video
 
 The presentation video and clickable thumbnail will be added before the final submission.
 
 <!-- Replace this section with:
+
 [![ClassFlow Presentation](docs/thumbnail.png)](VIDEO_URL)
+
 -->
 
 ## Repository Structure
@@ -183,7 +233,8 @@ ClassFlow/
 ├── android_src/
 │   └── ClassFlowAndroid/
 ├── docs/
-│   └── SPECIFICATIONS.md
+│   ├── SPECIFICATIONS.md
+│   └── classflow-presentation-slides.pdf
 ├── electron_src/
 │   └── classflow-electron/
 ├── server_src/
