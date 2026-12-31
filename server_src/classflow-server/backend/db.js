@@ -16,9 +16,11 @@ async function initDb() {
         host: process.env.DB_HOST || 'localhost',
         user: process.env.DB_USER || 'root',
         password: process.env.DB_PASSWORD,
-        database: process.env.DB_NAME || 'classflow',
         allowPublicKeyRetrieval: true
     });
+
+    await connection.query(`CREATE DATABASE IF NOT EXISTS \`${process.env.DB_NAME || 'classflow'}\``);
+    await connection.query(`USE \`${process.env.DB_NAME || 'classflow'}\``);
 
     await connection.query(`
         CREATE TABLE IF NOT EXISTS users (

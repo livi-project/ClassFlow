@@ -26,7 +26,7 @@ npm start
 ```
 Open browser client at http://127.0.0.1:3000
 API base: http://127.0.0.1:3000/api
-The browser client is served directly by the server from `public/`, therefore a separate `web_src/` project is omitted as permitted.
+The browser client source is in `web_src/`. The server also serves the same client from `public/`, so opening http://127.0.0.1:3000 runs it directly.
 
 ### 3. Electron Client
 Keep server running. In a second terminal:
@@ -52,4 +52,5 @@ Example: [![ClassFlow Presentation](docs/thumbnail.png)](https://youtube.com/you
 - `docs/` presentation slides to be added by group
 - `server_src/classflow-server/` Node.js/Express + MySQL server and browser client
 - `electron_src/classflow-electron/` Electron desktop client
+- `web_src/` browser client
 - `android_src/` Android client to be added by Android member
