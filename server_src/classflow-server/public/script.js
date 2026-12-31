@@ -19,6 +19,10 @@ const loginBtn = document.getElementById("loginBtn");
 const registerBtn = document.getElementById("registerBtn");
 const logoutBtn = document.getElementById("logoutBtn");
 const welcomeUser = document.getElementById("welcomeUser");
+// Electron Desktop Features
+const electronTools = document.getElementById("electronTools");
+const exportTasksBtn = document.getElementById("exportTasksBtn");
+const notificationBtn = document.getElementById("notificationBtn");
 
 const API_URL = "/api";
 
@@ -263,7 +267,57 @@ const saveEdit = document.getElementById("saveEdit");
 let tasks = [];
 let activeFilter = "all";
 let editingTask = null;
+// =====================================
+// ELECTRON DESKTOP FEATURES
+// =====================================
 
+if (window.classflow) {
+
+    // Show Electron tools only in desktop app
+    electronTools.hidden = false;
+
+    // Export Tasks to CSV
+    exportTasksBtn.addEventListener("click", async function () {
+
+        const exportData = tasks.map(task => ({
+            id: task.id,
+            title: task.text,
+            category: task.category || "",
+            priority: task.priority,
+            status: task.completed ? "Completed" : "To Do",
+            deadline: task.deadline || ""
+        }));
+
+        try {
+            await window.classflow.exportTasks(exportData);
+            await window.classflow.logActivity("Tasks exported to CSV");
+            alert("Tasks exported successfully!");
+        } catch (error) {
+            alert("Failed to export tasks.");
+            console.error(error);
+        }
+
+    });
+
+    // Desktop Notification
+    notificationBtn.addEventListener("click", async function () {
+
+        try {
+            await window.classflow.showNotification(
+                "ClassFlow",
+                "Your desktop notification is working!"
+            );
+
+            await window.classflow.logActivity("Desktop notification tested");
+
+        } catch (error) {
+            console.error(error);
+            alert("Notification failed.");
+        }
+
+    });
+
+}
 
 // API Helper
 async function apiRequest(endpoint, options = {}) {
@@ -296,6 +350,7 @@ function convertTask(task) {
     return {
         id: task.id,
         text: task.title,
+        category: task.category || "Assignments",
         deadline: task.deadline
             ? String(task.deadline).slice(0, 10)
             : "",
@@ -303,7 +358,6 @@ function convertTask(task) {
         completed: task.status === "Completed"
     };
 }
-
 
 // Convert Frontend Task to Database Format
 function convertTaskForDatabase(task) {

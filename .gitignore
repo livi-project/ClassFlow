@@ -1,7 +1,26 @@
+
+# Dependencies
 node_modules/
+
+# Environment and secrets
 .env
+
+# Logs and exported files
+*.log
 activity.log
 tasks-export.csv
+
+# Build outputs
 build/
+dist/
 .gradle/
-*.log
+*.apk
+*.aab
+
+# Local development files
+.DS_Store
+local.properties
+*.iml
+
+# IDE files
+.idea/
