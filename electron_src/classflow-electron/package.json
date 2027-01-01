@@ -3,9 +3,26 @@
   "version": "1.0.0",
   "main": "electron/main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "pack": "electron-builder --mac dir --x64",
+    "dist": "electron-builder --mac dmg --x64"
   },
   "devDependencies": {
-    "electron": "^45.8.2"
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "description": "ClassFlow Student Task Manager",
+  "build": {
+    "appId": "com.classflow.app",
+    "productName": "ClassFlow",
+    "mac": {
+      "target": [
+        "dir"
+      ],
+      "category": "public.app-category.education"
+    },
+    "directories": {
+      "output": "dist"
+    }
   }
 }

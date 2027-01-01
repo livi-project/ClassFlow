@@ -1,2 +1,12 @@
-const {contextBridge,ipcRenderer}=require('electron');
-contextBridge.exposeInMainWorld('classflow',{logActivity:m=>ipcRenderer.invoke('log-activity',m),exportTasks:t=>ipcRenderer.invoke('export-tasks',t),showNotification:(t,b)=>ipcRenderer.invoke('show-notification',t,b)});
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('classflow', {
+    logActivity: (message) =>
+        ipcRenderer.invoke('log-activity', message),
+
+    exportTasks: (tasks) =>
+        ipcRenderer.invoke('export-tasks', tasks),
+
+    showNotification: (title, body) =>
+        ipcRenderer.invoke('show-notification', title, body)
+});
